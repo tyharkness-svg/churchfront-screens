@@ -1,19 +1,26 @@
 name: Test app
 # Only for this fork's trial branch: runs the checks, then keeps a built app to download. Never part of a pull request.
+# On Intel Macs, to match the Mac the app is tried on. The two jobs don't depend on each other, so they run side by side.
 on:
   push:
     branches: [next-playlist-item-testapp]
 permissions:
   contents: read
 jobs:
-  test-app:
-    runs-on: macos-26
+  self-tests:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Debug build
         run: swift build
       - name: Self-tests
         run: LIMIT=600 zsh Tools/dev/run_selftests.sh
+  app:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
       - name: Release app for Intel and Apple silicon
         run: |
           zsh Tools/make_app.sh release
