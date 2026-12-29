@@ -1,0 +1,25 @@
+name: Test app
+# Only for this fork's trial branch: runs the checks, then keeps a built app to download. Never part of a pull request.
+on:
+  push:
+    branches: [next-playlist-item-testapp]
+permissions:
+  contents: read
+jobs:
+  test-app:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Debug build
+        run: swift build
+      - name: Self-tests
+        run: LIMIT=600 zsh Tools/dev/run_selftests.sh
+      - name: Release app for Intel and Apple silicon
+        run: |
+          zsh Tools/make_app.sh release
+          lipo -archs "Release/Churchfront Screens.app/Contents/MacOS/CueScreens"
+          ditto -c -k --keepParent "Release/Churchfront Screens.app" Screens-Test.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Screens-Test
+          path: Screens-Test.zip
